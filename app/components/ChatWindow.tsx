@@ -67,8 +67,9 @@ export default function ChatWindow() {
         }
       });
 
-      // Kick off retrieval init
-      retrievalWorker.postMessage({ type: "init" });
+      // Kick off retrieval init — pass basePath for GitHub Pages subpath
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+      retrievalWorker.postMessage({ type: "init", basePath });
 
       // Start LLM engine init in parallel
       try {

@@ -4,6 +4,7 @@ import { persist, restore } from "@orama/plugin-data-persistence";
 let db: any = null;
 let embedder: any = null;
 let embedderReady = false;
+let basePath = "";
 
 const INDEX_VERSION = "v4.0";
 
@@ -71,7 +72,7 @@ async function init() {
       },
     });
 
-    const response = await fetch("/data/knowledge-index.json");
+    const response = await fetch(`${basePath}/data/knowledge-index.json`);
     const chunks = await response.json();
     for (const chunk of chunks) {
       await insert(db, chunk);
@@ -157,6 +158,9 @@ async function handleSearch(query: string, id: string) {
 
 self.onmessage = (e: MessageEvent) => {
   const { type, query, id } = e.data;
-  if (type === "init") init();
+  if (type === "init") {
+    if (e.data.basePath) basePath = e.data.basePath;
+    init();
+  }
   if (type === "search") handleSearch(query, id);
 };
