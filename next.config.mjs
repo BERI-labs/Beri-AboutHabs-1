@@ -1,6 +1,16 @@
 /** @type {import('next').NextConfig} */
+const isGitHubPages = process.env.GITHUB_ACTIONS === "true";
+const repoName = "Beri-AboutHabs-1";
+
 const nextConfig = {
   output: "export",
+  // GitHub Pages serves from /<repo-name>/ subpath
+  basePath: isGitHubPages ? `/${repoName}` : "",
+  assetPrefix: isGitHubPages ? `/${repoName}/` : "",
+  // Expose basePath to client code for worker fetch paths
+  env: {
+    NEXT_PUBLIC_BASE_PATH: isGitHubPages ? `/${repoName}` : "",
+  },
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {
